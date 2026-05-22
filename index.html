@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Карта</title>
+    <style>
+        body { font-family: system-ui; text-align: center; padding: 2rem; background: #0b1a2f; color: white; }
+        #map { width: 100%; max-width: 800px; height: 400px; margin: 1rem auto; border-radius: 16px; }
+        .coords { background: #1e2a3a; padding: 1rem; border-radius: 12px; display: inline-block; }
+        button { background: #00a6ff; border: none; padding: 12px 24px; font-size: 1rem; border-radius: 30px; cursor: pointer; margin-top: 1rem; font-weight: bold; }
+        .status { margin-top: 1rem; color: #aaa; }
+    </style>
+</head>
+<body>
+    <h2>📍 Определение местоположения</h2>
+    <p>Нажмите кнопку и разрешите доступ к геолокации</p>
+    <button onclick="getLocation()">Показать моё местоположение</button>
+    <div id="result" class="status"></div>
+    <div id="map"></div>
+
+    <script>
+        function getLocation() {
+            if (!navigator.geolocation) {
+                document.getElementById("result").innerHTML = "❌ Браузер не поддерживает геолокацию";
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(showPosition, showError, {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            });
+        }
+
+        function showPosition(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
+
+            // Вывод координат
+            document.getElementById("result").innerHTML = `
+                <div class="coords">
+                    ✅ Координаты получены<br>
+                    📍 Широта: ${lat}<br>
+                    📍 Долгота: ${lon}<br>
+                    🎯 Точность: ${Math.round(accuracy)} метров<br>
+                    <a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank">🗺️ Открыть в Google Картах</a><br>
+                    <a href="https://yandex.ru/maps/?pt=${lon},${lat}&z=17" target="_blank">🗺️ Открыть в Яндекс.Картах</a>
+                </div>
+            `;
+
+            // Встраивание карты (OpenStreetMap)
+            const mapFrame = document.getElementById("map");
+            mapFrame.innerHTML = `<iframe width="100%" height="100%" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" 
+                src="https://www.openstreetmap.org/export/embed.html?bbox=${lon-0.01},${lat-0.01},${lon+0.01},${lat+0.01}&layer=mapnik&marker=${lat},${lon}"></iframe>`;
+        }
+
+        function showError(error) {
+            let msg = "";
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    msg = "❌ Пользователь запретил доступ к геолокации";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    msg = "❌ Данные о местоположении недоступны";
+                    break;
+                case error.TIMEOUT:
+                    msg = "⏱️ Время ожидания истекло";
+                    break;
+                default:
+                    msg = "⚠️ Неизвестная ошибка";
+            }
+            document.getElementById("result").innerHTML = msg;
+        }
+    </script>
+</body>
+</html>
